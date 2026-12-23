@@ -357,8 +357,10 @@ function Commitments() {
 
 export default function Home({
   onBack,
+  onStudy,
 }: {
   onBack: () => void
+  onStudy: () => void
 }) {
   const [greeting, setGreeting] = useState(getGreeting)
 
@@ -381,7 +383,7 @@ export default function Home({
 
         <span aria-current="page">home</span>
 
-        <button disabled>study time!</button>
+        <button onClick={onStudy}>study time!</button>
         <button disabled>almanac</button>
         <button disabled>courses</button>
         <button disabled>touch grass (sorta)</button>
