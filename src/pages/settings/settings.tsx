@@ -30,7 +30,7 @@ function Plugins({ onCalendar }: { onCalendar: () => void }) {
             ? 'connected · read only' : 'disconnected')}</p>
         </div>
       </div>
-      <p>you know the drill </p>
+      <p> only works if u have imsa email lol  </p>
       <div className="prefs-actions">
         {google.connected ? <>
           <button onClick={onCalendar}>open almanac</button>
