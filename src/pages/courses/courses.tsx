@@ -48,9 +48,9 @@ function hours(id: string) {
   }
 }
 
-type Props = { onHome: () => void; onBack?: () => void }
+type Props = { backLabel?: string; onHome: () => void; onBack?: () => void }
 
-export default function Courses({ onHome, onBack }: Props) {
+export default function Courses({ onHome, onBack, backLabel }: Props) {
   const courses = useCourses()
   const slots = new Map(courses.map((c, i) => [c.slot ?? i, c]))
   let available = 0
@@ -159,7 +159,7 @@ export default function Courses({ onHome, onBack }: Props) {
       </section>
 
       <footer>
-        {onBack && <button onClick={onBack}>study time!</button>}
+        {onBack && <button onClick={onBack}>{backLabel}</button>}
         <button onClick={onHome}>home</button>
       </footer>
 

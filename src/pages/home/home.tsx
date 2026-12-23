@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
-import garden from '../../assets/backgrounds/garden.png'
+import type { ReactNode } from 'react'
 import cat from '../../assets/cat/party-green.png'
 
 import {
-  useCourses,
   useTasks,
   useEvents,
   addTask,
@@ -53,8 +52,6 @@ function formatDate(date: string) {
 
 function Tasks() {
   const tasks = useTasks()
-  const courses = useCourses()
-  const [subject, setSubject] = useState('')
   const [draft, setDraft] = useState('')
 
   const visibleTasks = tasks.filter(
@@ -91,7 +88,7 @@ function Tasks() {
           onSubmit={event => {
             event.preventDefault()
 
-            if (addTask(draft, subject || null)) {
+            if (addTask(draft)) {
               setDraft('')
             }
           }}
@@ -106,13 +103,6 @@ function Tasks() {
             value={draft}
             onChange={event => setDraft(event.target.value)}
           />
-          {courses.length > 0 && (
-            <select className="task-course" aria-label="task course" value={subject}
-              onChange={event => setSubject(event.target.value)}>
-              <option value="">course</option>
-              {courses.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          )}
         </form>
       </div>
     </section>
@@ -121,7 +111,6 @@ function Tasks() {
 
 function Commitments() {
   const events = useEvents()
-  const courses = useCourses()
 
   const dialog = useRef<HTMLDialogElement>(null)
 
@@ -145,7 +134,7 @@ function Commitments() {
   }
 
   function openEvent(event: CalendarEvent) {
-    setDraft({ ...event, course: courses.find(c => c.id === event.courseId)?.name ?? event.course })
+    setDraft(event)
     setEditing(true)
     setError('')
     dialog.current?.showModal()
@@ -180,8 +169,7 @@ function Commitments() {
       return
     }
 
-    const course = courses.find(c => c.name.toLowerCase() === draft.course.trim().toLowerCase())
-    if (saveEvent({ ...draft, courseId: course?.id, title: draft.title.trim() })) {
+    if (saveEvent({ ...draft, title: draft.title.trim() })) {
       dialog.current?.close()
     }
   }
@@ -295,17 +283,12 @@ function Commitments() {
             course
             <input
               placeholder="optional"
-              list="course-options"
               value={draft.course}
               onChange={event =>
                 update('course', event.target.value)
               }
             />
           </label>
-
-          <datalist id="course-options">
-            {courses.map(c => <option key={c.id} value={c.name} />)}
-          </datalist>
 
           <label>
             location
@@ -374,12 +357,12 @@ function Commitments() {
 
 export default function Home({
   onBack,
-  onStudy,
-  onCourses,
+  onGarden,
+  preview,
 }: {
   onBack: () => void
-  onStudy: () => void
-  onCourses: () => void
+  onGarden: () => void
+  preview: ReactNode
 }) {
   const [greeting, setGreeting] = useState(getGreeting)
 
@@ -402,10 +385,10 @@ export default function Home({
 
         <span aria-current="page">home</span>
 
-        <button onClick={onStudy}>study time!</button>
+        <button disabled>study time!</button>
         <button disabled>almanac</button>
-        <button onClick={onCourses}>courses</button>
-        <button disabled>touch grass (sorta)</button>
+        <button disabled>courses</button>
+        <button onClick={onGarden}>touch grass (sorta)</button>
         <button disabled>settings</button>
 
         <button className="back" onClick={onBack}>
@@ -438,10 +421,10 @@ export default function Home({
 
       <Commitments />
 
-      <div className="meadow">
-        <img src={garden} alt="" />
+      <button type="button" className="meadow" onClick={onGarden}>
+        {preview}
         <span>touch grass</span>
-      </div>
+      </button>
 
       <img className="party-cat" src={cat} alt="" />
     </main>
