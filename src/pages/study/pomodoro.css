@@ -1,0 +1,235 @@
+.study .break-card {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(85vw, 380px);
+  height: fit-content;
+  padding: 30px 16px 18px;
+  border: 1px solid #dedbc5;
+  border-radius: 30px;
+  background: #f5f6e9;
+  color: #97697b;
+  text-align: center;
+  font: 700 18px Gaegu, cursive;
+  overflow: visible;
+}
+
+.break-card::backdrop {
+  background: #75625b40;
+  backdrop-filter: blur(3px);
+}
+
+.study .break-card h2 {
+  color: #df90a7;
+  font-size: clamp(18px, 5vw, 26px);
+}
+
+.break-clock {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 64px auto 12px;
+  color: #739699;
+  font: 700 42px Mali, sans-serif;
+}
+
+.break-clock span {
+  position: relative;
+  min-width: 2em;
+  padding: 6px;
+  border-radius: 18px;
+  background: #e9f0fa;
+}
+
+.break-clock small {
+  display: block;
+  color: #a47780;
+  font: 700 16px Gaegu, cursive;
+}
+
+.study .break-card button {
+  background: transparent;
+  padding: 6px 12px;
+}
+
+.study .pomodoro button:disabled {
+  opacity: .65;
+}
+
+.study .pomodoro button:enabled:hover,
+.study .break-card button:hover,
+.study figure button:enabled:hover {
+  color: #b96282;
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .break-card[open] {
+    animation: break-pop .4s ease-out;
+  }
+}
+
+@keyframes break-pop {
+  0% {
+    opacity: 0;
+    transform: scale(.85);
+  }
+
+  65% {
+    transform: scale(1.04);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.break-clock img {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: 50%;
+  width: .95em;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.mini-clock {
+  --unit: min(1vw, 1.68vh);
+  --check: #efa5b64a;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 100dvh;
+  background-color: #fff9f3;
+  background-image:
+    linear-gradient(90deg, var(--check) 50%, transparent 50%),
+    linear-gradient(var(--check) 50%, transparent 50%);
+  background-size: 5em 5em;
+  font-size: var(--unit);
+  isolation: isolate;
+}
+
+.mini-clock::before {
+  content: "";
+  position: fixed;
+  inset: 3em;
+  z-index: -1;
+  border-radius: 4em;
+  background: #fffdf4;
+  outline: 1px dashed #e9bfbe;
+  outline-offset: -1.3em;
+}
+
+.mini-clock h2 {
+  margin: 0 0 0 2.5em;
+  color: #cd7790;
+  font: 700 6em/2 Mali, sans-serif;
+  transform: rotate(-2deg);
+}
+
+.mini-clock .break-clock {
+  align-items: center;
+  gap: .19em;
+  margin: .10em auto .12em;
+  font: 700 15.5em/1.08 Mali, sans-serif;
+  color: #ca899b;
+  text-align: center;
+}
+
+.mini-clock .break-clock span {
+  min-width: 1.94em;
+  padding: .06em .08em .09em;
+  border-radius: .22em;
+  background: #e7f0f7;
+  color: #547c80;
+  box-shadow: 0 .055em #d6e4eb;
+}
+
+.mini-clock .break-clock img {
+  width: .57em;
+  left: 28%;
+  bottom: calc(100% - .085em);
+}
+
+.mini-clock .break-clock small {
+  color: #706981;
+  font: 700 .32em/1.05 Gaegu, cursive;
+}
+
+.mini-clock footer {
+  display: flex;
+  align-items: center;
+  gap: 3em;
+}
+
+.mini-clock button {
+  padding: .16em .65em;
+  background: transparent;
+  color: #805e69;
+  font: 700 5.7em/1.1 Gaegu, cursive;
+}
+
+.mini-clock button:first-child {
+  background: #fce0e4;
+  border-radius: .35em;
+}
+
+.mini-clock button:hover {
+  color: #aa4767;
+  transform: translateY(-1px);
+}
+
+.study .chime {
+  margin-left: 12px;
+  background: transparent;
+  color: #906673;
+  font: 700 1em Gaegu, cursive;
+}
+
+.timer-finish {
+  display: grid;
+  justify-items: center;
+  gap: .25em;
+  text-align: center;
+  font: 700 min(5vw, 20px) Gaegu, cursive;
+  color: #577e82;
+}
+
+.timer-finish img {
+  width: 2.5em;
+}
+
+.study .timer-finish h2,
+.mini-clock .timer-finish h2 {
+  margin: 0;
+  color: #c76586;
+  font: 700 2.1em/1.18 Mali, sans-serif;
+  transform: rotate(-3deg);
+}
+
+.timer-finish footer {
+  display: flex;
+  gap: .55em;
+}
+
+.study .timer-finish button,
+.mini-clock .timer-finish button {
+  padding: .2em .55em;
+  border-radius: .32em;
+  font: inherit;
+  color: #805e69;
+}
+
+.study .timer-finish button:first-child {
+  background: #fce0e4;
+}
+
+.mini-clock .timer-finish {
+  font-size: min(5.6vw, 9vh);
+  gap: .12em;
+}
+
+.mini-clock .timer-finish img {
+  width: 1.65em;
+}
+

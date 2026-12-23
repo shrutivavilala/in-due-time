@@ -1,0 +1,86 @@
+.study .camera-area {
+  display: grid;
+  place-items: center;
+  height: 76%;
+  width: 100%;
+  container-type: size;
+}
+
+.camera-art {
+  position: relative;
+  width: min(100cqw, 175cqh);
+  aspect-ratio: 1659 / 948;
+}
+
+.study figure .camera-art img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.camera-art video,
+.study figure .camera-art .lens {
+  position: absolute;
+  left: 36.8%;
+  top: 29%;
+  width: 36.4%;
+  height: 49%;
+  border-radius: 5%;
+}
+
+.camera-art video {
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.study figure .camera-art .lens {
+  display: grid;
+  align-items: end;
+  padding: 0 0 4%;
+  background: transparent;
+  color: #78565e;
+  font: 700 min(5cqw, 9cqh) Gaegu, cursive;
+}
+
+.study figure .camera-art .lens[aria-pressed="true"] {
+  color: white;
+  text-shadow: 0 1px 4px #55333a;
+}
+
+.study figure .camera-art .lens:hover {
+  transform: none;
+}
+
+.study figure figcaption {
+  margin-top: 0;
+  padding-right: 5%;
+  font-size: max(12px, .69em);
+  text-align: right;
+}
+
+.study .star.quiet-score {
+  font-size: 1.9em;
+  font-variant-numeric: tabular-nums;
+  color: #bb8792;
+  animation: none;
+  transition: none;
+}
+
+.study .star.quiet-score img,
+.study .star.quiet-score:hover img {
+  animation: none;
+  transition: none;
+}
+
+.study figure .camera-art .lens[aria-pressed="true"]:not(:hover):not(:focus-visible) {
+  color: transparent;
+  text-shadow: none;
+}
+
+@media (hover: none) {
+  .study figure .camera-art .lens[aria-pressed="true"]:not(:hover):not(:focus-visible) {
+    color: #8a606a;
+    text-shadow: 0 1px 2px white;
+  }
+}

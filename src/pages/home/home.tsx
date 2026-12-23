@@ -1,9 +1,11 @@
+import { timeInZone } from '../../store/preferences'
 import { useEffect, useRef, useState } from 'react'
 
-import garden from '../../assets/backgrounds/garden.png'
+import Garden from '../garden/garden'
 import cat from '../../assets/cat/party-green.png'
 
 import {
+  useCourses,
   useTasks,
   useEvents,
   addTask,
@@ -19,12 +21,13 @@ import type { CalendarEvent } from '../../store/planner'
 import './home.css'
 
 function getGreeting() {
-  const hour = new Date().getHours()
+  const hour = Number(timeInZone(new Date()).slice(0, 2))
 
   if (hour >= 5 && hour < 12) return 'good morning!'
   if (hour >= 12 && hour < 18) return 'good afternoon!'
+  if (hour >= 18 && hour < 22) return 'good evening'
 
-  return 'good night!'
+  return 'go to sleep!'
 }
 
 function emptyEvent(): CalendarEvent {
@@ -52,6 +55,8 @@ function formatDate(date: string) {
 
 function Tasks() {
   const tasks = useTasks()
+  const courses = useCourses()
+  const [subject, setSubject] = useState('')
   const [draft, setDraft] = useState('')
 
   const visibleTasks = tasks.filter(
@@ -88,7 +93,7 @@ function Tasks() {
           onSubmit={event => {
             event.preventDefault()
 
-            if (addTask(draft)) {
+            if (addTask(draft, subject || null)) {
               setDraft('')
             }
           }}
@@ -103,6 +108,13 @@ function Tasks() {
             value={draft}
             onChange={event => setDraft(event.target.value)}
           />
+          {courses.length > 0 && (
+            <select className="task-course" aria-label="task course" value={subject}
+              onChange={event => setSubject(event.target.value)}>
+              <option value="">course</option>
+              {courses.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          )}
         </form>
       </div>
     </section>
@@ -111,6 +123,7 @@ function Tasks() {
 
 function Commitments() {
   const events = useEvents()
+  const courses = useCourses()
 
   const dialog = useRef<HTMLDialogElement>(null)
 
@@ -134,7 +147,7 @@ function Commitments() {
   }
 
   function openEvent(event: CalendarEvent) {
-    setDraft(event)
+    setDraft({ ...event, course: courses.find(c => c.id === event.courseId)?.name ?? event.course })
     setEditing(true)
     setError('')
     dialog.current?.showModal()
@@ -169,7 +182,8 @@ function Commitments() {
       return
     }
 
-    if (saveEvent({ ...draft, title: draft.title.trim() })) {
+    const course = courses.find(c => c.name.toLowerCase() === draft.course.trim().toLowerCase())
+    if (saveEvent({ ...draft, courseId: course?.id, title: draft.title.trim() })) {
       dialog.current?.close()
     }
   }
@@ -283,12 +297,17 @@ function Commitments() {
             course
             <input
               placeholder="optional"
+              list="course-options"
               value={draft.course}
               onChange={event =>
                 update('course', event.target.value)
               }
             />
           </label>
+
+          <datalist id="course-options">
+            {courses.map(c => <option key={c.id} value={c.name} />)}
+          </datalist>
 
           <label>
             location
@@ -357,8 +376,18 @@ function Commitments() {
 
 export default function Home({
   onBack,
+  onSettings,
+  onAlmanac,
+  onStudy,
+  onGarden,
+  onCourses,
 }: {
   onBack: () => void
+  onSettings: () => void
+  onAlmanac: () => void
+  onStudy: () => void
+  onGarden: () => void
+  onCourses: () => void
 }) {
   const [greeting, setGreeting] = useState(getGreeting)
 
@@ -381,11 +410,11 @@ export default function Home({
 
         <span aria-current="page">home</span>
 
-        <button disabled>study time!</button>
-        <button disabled>almanac</button>
-        <button disabled>courses</button>
-        <button disabled>touch grass (sorta)</button>
-        <button disabled>settings</button>
+        <button onClick={onStudy}>study time!</button>
+        <button onClick={onAlmanac}>almanac</button>
+        <button onClick={onCourses}>courses</button>
+        <button onClick={onGarden}>touch grass (sorta)</button>
+        <button onClick={onSettings}>settings</button>
 
         <button className="back" onClick={onBack}>
           start screen
@@ -417,10 +446,10 @@ export default function Home({
 
       <Commitments />
 
-      <div className="meadow">
-        <img src={garden} alt="" />
+      <button className="meadow" onClick={onGarden}>
+        <Garden preview />
         <span>touch grass</span>
-      </div>
+      </button>
 
       <img className="party-cat" src={cat} alt="" />
     </main>

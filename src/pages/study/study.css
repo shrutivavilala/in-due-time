@@ -1,0 +1,422 @@
+.study {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(
+    #f3f5e7 75%,
+    #fcf9ef 75%
+  );
+  color: #b59e90;
+  font-family: 'Gaegu', cursive;
+  font-size: min(1.8vw, 3.2vh);
+  font-weight: 700;
+}
+
+.study > * {
+  position: absolute;
+}
+
+.study button {
+  border: none;
+  background: #fffbf1;
+  color: inherit;
+  font: inherit;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.study button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.study img {
+  display: block;
+  object-fit: contain;
+  user-select: none;
+}
+
+.study h1,
+.study h2 {
+  color: #cbb6a6;
+  font-family: 'Mali', sans-serif;
+}
+
+.study header {
+  top: 5%;
+  left: 4%;
+}
+
+.study h1 {
+  font-size: 3em;
+  line-height: 1.3;
+}
+
+.study header p {
+  margin-top: 0.7em;
+  color: #739699;
+  font-family: 'Mali', sans-serif;
+  font-size: 1em;
+  font-weight: 400;
+}
+
+.course-box {
+  top: 6.5%;
+  right: 3.5%;
+  width: 48%;
+  height: 20%;
+  padding: 0.8em;
+  background: #fceae8;
+  font-family: 'Mali', sans-serif;
+  font-size: 0.84em;
+  font-weight: 400;
+}
+
+.course-box button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0.3em 0.9em;
+  color: #e49aab;
+  font-family: 'Gaegu', cursive;
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
+.study figure {
+  top: 25%;
+  left: 1%;
+  width: 36%;
+  height: 45%;
+}
+
+.study figure img {
+  width: 100%;
+  height: 76%;
+}
+
+.study figcaption {
+  margin-top: 0.2em;
+  padding-right: 8%;
+  text-align: right;
+  font-size: 0.7em;
+}
+
+.study figure button {
+  position: absolute;
+  bottom: 0;
+  left: 24%;
+  padding: 0.5em 1.2em;
+  border-radius: 0.7em;
+  background: #edf1fb;
+}
+
+.star {
+  top: 21%;
+  left: 42%;
+  display: grid;
+  width: 18%;
+  height: 30%;
+  place-items: center;
+  isolation: isolate;
+  color: #fab8c6;
+  font-family: 'Mali', sans-serif;
+  font-size: 2.5em;
+  font-weight: 700;
+}
+
+.star img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.study-cat {
+  top: 32%;
+  left: 60.5%;
+  width: 14%;
+  height: 16%;
+}
+
+.pomodoro {
+  top: 54%;
+  left: 42.5%;
+  display: grid;
+  grid-template-columns: 58% 36%;
+  column-gap: 6%;
+  align-items: center;
+  width: 30%;
+  text-align: center;
+}
+
+.pomodoro h2 {
+  font-size: 1.55em;
+}
+
+.pomodoro strong {
+  color: #fab8c6;
+  font-family: 'Mali', sans-serif;
+  font-size: 2.45em;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.pomodoro div {
+  display: grid;
+  grid-area: 1 / 2 / 3 / 3;
+  gap: 0.4em;
+}
+
+.pomodoro div > * {
+  padding: 0.25em 0;
+  background: #fffbf1;
+}
+
+.pomodoro button:last-child {
+  background: #ffeff2;
+}
+
+.ipod {
+  top: 34.5%;
+  right: 3.5%;
+  width: 20.5%;
+  height: 60%;
+}
+
+.study .history {
+  top: 79%;
+  left: 3%;
+  width: 69%;
+  height: 18%;
+  overflow-y: auto;
+}
+
+.history h2 {
+  color: #749799;
+  font-size: 0.95em;
+}
+
+.study .study-home {
+  right: 0;
+  bottom: 0;
+  width: 9.5%;
+  height: 4.3%;
+  background: #cfb9a7;
+  color: #745c55;
+}
+
+.study .study-home:hover {
+  background: #f8ccd4;
+}
+
+@media (max-aspect-ratio: 5/4) {
+  .study {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4vw;
+    min-height: 100dvh;
+    height: auto;
+    padding: 5vw;
+    overflow: visible;
+    background: #f3f5e7;
+    font-size: 4vw;
+  }
+
+  .study > * {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+  }
+
+  .study header,
+  .study figure {
+    inset: auto;
+    width: 100%;
+  }
+
+  .study header,
+  .course-box,
+  .study .history {
+    grid-column: 1 / -1;
+  }
+
+  .study .course-box {
+    height: 19vw;
+  }
+
+  .study figure {
+    grid-row: span 2;
+    height: 42vw;
+  }
+
+  .study figure button {
+    left: 10%;
+  }
+
+  .study .star {
+    height: 24vw;
+  }
+
+  .study .study-cat {
+    height: 15vw;
+  }
+
+  .study .pomodoro {
+    display: block;
+  }
+
+  .pomodoro div {
+    margin-top: 0.6em;
+  }
+
+  .study .ipod {
+    width: 85%;
+    margin: auto;
+  }
+
+  .study .history {
+    inset: auto;
+    width: 100%;
+    min-height: 25vw;
+    padding: 4vw;
+    background: #fcf9ef;
+  }
+
+  .study .study-home {
+    grid-column: 2;
+    justify-self: end;
+    width: 60%;
+    height: auto;
+    padding: 0.4em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .study header,
+  .study .course-box,
+  .study .pomodoro,
+  .study .history {
+    animation: study-rise 0.42s ease-out backwards;
+  }
+
+  .study .course-box {
+    animation-delay: 0.06s;
+  }
+
+  .study .pomodoro {
+    animation-delay: 0.24s;
+  }
+
+  .study .history {
+    animation-delay: 0.36s;
+  }
+
+  .study figure,
+  .study .ipod,
+  .study .study-cat {
+    transform-origin: center bottom;
+    animation: study-hop 0.55s ease-out backwards;
+  }
+
+  .study figure {
+    --tilt: -4deg;
+    animation-delay: 0.1s;
+  }
+
+  .study .ipod {
+    --tilt: 6deg;
+    animation-delay: 0.25s;
+  }
+
+  .study .study-cat {
+    --tilt: -6deg;
+    animation-delay: 0.42s;
+  }
+
+  .study .star {
+    animation: star-pop 0.65s 0.28s backwards;
+  }
+
+  .study .star:hover img {
+    animation: star-wiggle 0.48s ease-in-out;
+  }
+}
+
+@keyframes study-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes study-hop {
+  0% {
+    opacity: 0;
+    transform: scale(0.88) rotate(var(--tilt));
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.025);
+  }
+
+  76% {
+    transform: scale(1.02, 0.97);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes star-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-18deg);
+  }
+
+  55% {
+    opacity: 1;
+    transform: scale(1.1) rotate(6deg);
+  }
+
+  78% {
+    transform: scale(0.96) rotate(-3deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes star-wiggle {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  25% {
+    transform: rotate(-9deg);
+  }
+
+  65% {
+    transform: rotate(7deg);
+  }
+
+  85% {
+    transform: rotate(-3deg);
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
+}
