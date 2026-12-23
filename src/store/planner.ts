@@ -1,0 +1,148 @@
+import { useSyncExternalStore } from 'react'
+
+export type Task = {
+  id: string
+  text: string
+  done: boolean
+  courseId: string | null
+  dueDate: string | null
+  createdAt: string
+}
+
+export type CalendarEvent = {
+  id: string
+  title: string
+  date: string
+  startTime: string
+  endTime: string
+  course: string
+  location: string
+  notes: string
+}
+
+function createStore<T>(key: string, initial: T[]) {
+  let data = initial
+
+  try {
+    const saved = localStorage.getItem(key)
+
+    if (saved) {
+      const parsed = JSON.parse(saved)
+      if (Array.isArray(parsed)) data = parsed
+    }
+  } catch {
+    console.warn('Could not load planner data.')
+  }
+
+  const listeners = new Set<() => void>()
+
+  function subscribe(listener: () => void) {
+    listeners.add(listener)
+
+    return () => {
+      listeners.delete(listener)
+    }
+  }
+
+  function getSnapshot() {
+    return data
+  }
+
+  function update(next: T[]) {
+    try {
+      localStorage.setItem(key, JSON.stringify(next))
+    } catch {
+      window.alert('Could not save your changes.')
+      return false
+    }
+
+    data = next
+    listeners.forEach(listener => listener())
+    return true
+  }
+
+  function useItems() {
+    return useSyncExternalStore(subscribe, getSnapshot)
+  }
+
+  return { useItems, update, getSnapshot }
+}
+
+const tasks = createStore<Task>('idt:tasks', [])
+const events = createStore<CalendarEvent>('idt:events', [])
+
+// Keep tasks from the previous home screen.
+if (tasks.getSnapshot().some(task => !task.id)) {
+  tasks.update(
+    tasks.getSnapshot().map(task => ({
+      ...task,
+      id: task.id || crypto.randomUUID(),
+      courseId: task.courseId ?? null,
+      dueDate: task.dueDate ?? null,
+      createdAt: task.createdAt || new Date().toISOString(),
+    }))
+  )
+}
+
+export const useTasks = tasks.useItems
+export const useEvents = events.useItems
+
+export function addTask(text: string) {
+  if (!text.trim()) return false
+
+  return tasks.update([
+    ...tasks.getSnapshot(),
+    {
+      id: crypto.randomUUID(),
+      text: text.trim(),
+      done: false,
+      courseId: null,
+      dueDate: null,
+      createdAt: new Date().toISOString(),
+    },
+  ])
+}
+
+export function toggleTask(id: string) {
+  return tasks.update(
+    tasks.getSnapshot().map(task =>
+      task.id === id
+        ? { ...task, done: !task.done }
+        : task
+    )
+  )
+}
+
+export function deleteTask(id: string) {
+  return tasks.update(
+    tasks.getSnapshot().filter(task => task.id !== id)
+  )
+}
+
+export function saveEvent(event: CalendarEvent) {
+  const current = events.getSnapshot()
+
+  const exists = current.some(item => item.id === event.id)
+
+  return events.update(
+    exists
+      ? current.map(item => item.id === event.id ? event : item)
+      : [...current, event]
+  )
+}
+
+export function deleteEvent(id: string) {
+  return events.update(
+    events.getSnapshot().filter(event => event.id !== id)
+  )
+}
+
+export function getToday() {
+  const now = new Date()
+
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}

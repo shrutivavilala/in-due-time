@@ -1,12 +1,16 @@
-import './App.css'
+import { useState } from 'react'
+import Start from './pages/start/start'
+import Home from './pages/home/home'
 
-function App() {
+export default function App() {
+  const [entered, setEntered] = useState(false)
+
   return (
-    <div>
-      <h1>in due time</h1>
-      <button>start</button>
+    <div className={entered ? 'room entered' : 'room'}>
+      <div className="bedroom" inert={entered}>
+        <Start onStart={() => setEntered(true)} />
+      </div>
+      {entered && <Home onBack={() => setEntered(false)} />}
     </div>
   )
 }
-
-export default App
