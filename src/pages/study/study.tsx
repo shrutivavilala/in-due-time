@@ -8,6 +8,51 @@ import Ipod from './ipod'
 import './study.css'
 import './pomodoro.css'
 
+const clips = import.meta.glob<string>('../../assets/sounds/{study-done,break-done}.{mp3,wav,m4a,ogg}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+function sparkle(ctx: BaseAudioContext, study: boolean) {
+  const melody = study
+    ? [[0, 78], [.14, 81], [.35, 85], [.49, 83], [.7, 81], [.91, 88]]
+    : [[0, 76], [.13, 80], [.26, 83], [.52, 80], [.65, 85], [.91, 86]]
+
+  const bus = ctx.createGain()
+  const echo = ctx.createDelay()
+  const soft = ctx.createGain()
+  const start = ctx.currentTime + .02
+  echo.delayTime.value = .21
+  soft.gain.value = .18
+  bus.connect(ctx.destination)
+  bus.connect(echo).connect(soft).connect(ctx.destination)
+
+  function note(time: number, pitch: number, level: number, length: number) {
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    const hz = 440 * 2 ** ((pitch - 69) / 12)
+    const at = start + time
+    osc.frequency.setValueAtTime(hz * 1.026, at)
+    osc.frequency.exponentialRampToValueAtTime(hz, at + .035)
+    gain.gain.setValueAtTime(0, at)
+    gain.gain.linearRampToValueAtTime(level, at + .012)
+    gain.gain.exponentialRampToValueAtTime(.0001, at + length)
+    osc.connect(gain).connect(bus)
+    osc.start(at)
+    osc.stop(at + length + .01)
+  }
+
+  melody.forEach(([time, pitch], index) => {
+    note(time, pitch, .115, index === 5 ? 1.2 : .62)
+    note(time, pitch + 12, .022, .31)
+    note(time + .012, pitch - 12, .044, .56)
+  })
+
+  const chord = study ? [50, 57, 61, 66] : [45, 52, 59, 61]
+  chord.forEach((pitch, i) => note(i * .035, pitch, .044, 1.65))
+}
+
 type PipWindow = Window & {
   documentPictureInPicture?: {
     requestWindow: (options: { width: number; height: number }) => Promise<Window>
@@ -89,10 +134,26 @@ export default function Study({ onHome }: { onHome: () => void }) {
     catch { return true }
   })
 
+  const buffers = useRef(new Map<string, AudioBuffer>())
+  const loading = useRef(new Set<string>())
+
   function unlock(enabled = sound) {
     if (!enabled) return
     try {
       const ctx = audio.current ??= new AudioContext()
+      for (const [path, url] of Object.entries(clips)) {
+        const id = path.includes('/study-done.') ? 'study' : 'break'
+        if (loading.current.has(id)) continue
+        loading.current.add(id)
+        fetch(url)
+          .then(response => response.arrayBuffer())
+          .then(bytes => ctx.decodeAudioData(bytes))
+          .then(buffer => buffers.current.set(id, buffer))
+          .catch(() => {
+            loading.current.delete(id)
+            setMessage('couldn’t read your clip · using the built-in chime')
+          })
+      }
       if (ctx.state !== 'running') void ctx.resume().catch(() => {})
     } catch {
       setMessage('sound unavailable in this browser')
@@ -102,19 +163,20 @@ export default function Study({ onHome }: { onHome: () => void }) {
   function ring(study: boolean) {
     const ctx = audio.current
     if (!ctx) return
-    const notes = study ? [523, 659, 784, 1047] : [784, 659, 880]
-    notes.forEach((hz, index) => {
-      const note = ctx.createOscillator()
-      const volume = ctx.createGain()
-      const start = ctx.currentTime + index * .16
-      note.frequency.value = hz
-      volume.gain.setValueAtTime(0, start)
-      volume.gain.linearRampToValueAtTime(.085, start + .018)
-      volume.gain.exponentialRampToValueAtTime(.0001, start + .86)
-      note.connect(volume).connect(ctx.destination)
-      note.start(start)
-      note.stop(start + .9)
-    })
+    const clip = buffers.current.get(study ? 'study' : 'break')
+    if (!clip) return sparkle(ctx, study)
+
+    const source = ctx.createBufferSource()
+    const gain = ctx.createGain()
+    const start = ctx.currentTime
+    const duration = Math.min(clip.duration, 6)
+    source.buffer = clip
+    gain.gain.setValueAtTime(0, start)
+    gain.gain.linearRampToValueAtTime(.42, start + Math.min(.03, duration / 3))
+    gain.gain.setValueAtTime(.42, start + duration * .8)
+    gain.gain.linearRampToValueAtTime(0, start + duration)
+    source.connect(gain).connect(ctx.destination)
+    source.start(start, 0, duration)
   }
 
   function changeSound() {
