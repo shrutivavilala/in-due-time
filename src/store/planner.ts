@@ -16,6 +16,8 @@ export type CalendarEvent = {
   startTime: string
   endTime: string
   course: string
+  courseId?: string
+  isTest?: boolean
   location: string
   notes: string
 }
@@ -71,7 +73,7 @@ function createStore<T>(key: string, initial: T[]) {
 const tasks = createStore<Task>('idt:tasks', [])
 const events = createStore<CalendarEvent>('idt:events', [])
 
-// Keep tasks from the previous home screen.
+
 if (tasks.getSnapshot().some(task => !task.id)) {
   tasks.update(
     tasks.getSnapshot().map(task => ({
@@ -87,7 +89,7 @@ if (tasks.getSnapshot().some(task => !task.id)) {
 export const useTasks = tasks.useItems
 export const useEvents = events.useItems
 
-export function addTask(text: string) {
+export function addTask(text: string, courseId: string | null = null) {
   if (!text.trim()) return false
 
   return tasks.update([
@@ -96,7 +98,7 @@ export function addTask(text: string) {
       id: crypto.randomUUID(),
       text: text.trim(),
       done: false,
-      courseId: null,
+      courseId,
       dueDate: null,
       createdAt: new Date().toISOString(),
     },
@@ -145,4 +147,21 @@ export function getToday() {
   const day = String(now.getDate()).padStart(2, '0')
 
   return `${year}-${month}-${day}`
+}
+export type Course = {
+  id: string
+  name: string
+  color: string
+  slot?: number
+}
+
+const courses = createStore<Course>('idt:courses', [])
+
+export const useCourses = courses.useItems
+
+export function saveCourse(course: Course) {
+  const items = courses.getSnapshot()
+  return courses.update(items.some(c => c.id === course.id)
+    ? items.map(c => c.id === course.id ? course : c)
+    : [...items, course])
 }
