@@ -1,3 +1,4 @@
+import { readPreferences, sessionLabel } from '../../store/preferences'
 import { createPortal } from 'react-dom'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import star from '../../assets/decor/star.png'
@@ -60,15 +61,14 @@ type PipWindow = Window & {
   }
 }
 
-const studyMinutes = 15
-const shortMinutes = 5
-const longMinutes = 15
+const legacyMinutes = 15
 const minute = 60000
 const key = 'idt:pomodoro-v1'
 
 type Timer = {
   stage: 'study' | 'short break' | 'long break'
   end: number
+  length: number
   remaining: number
   sessions: number[]
   durations?: Record<number, number>
@@ -85,10 +85,12 @@ type Timer = {
 }
 
 function fresh(): Timer {
+  const length = readPreferences().study
   return {
     stage: 'study',
     end: 0,
-    remaining: studyMinutes * minute,
+    length,
+    remaining: length * minute,
     sessions: [],
   }
 }
@@ -108,16 +110,18 @@ function update(timer: Timer, now: number): Timer {
   const sessions = [timer.end, ...timer.sessions]
   const completed = (timer.completed ?? timer.sessions.length) + 1
   const long = completed % 4 === 0
-  const end = timer.end + (long ? longMinutes : shortMinutes) * minute
+  const prefs = readPreferences()
+  const length = prefs.study
+  const end = timer.end + (long ? prefs.long : prefs.short) * minute
 
   return {
     sessions,
     completed,
-    durations: timer.durations,
+    durations: { ...timer.durations, [timer.end]: timer.length * 60 },
     courseId: timer.courseId,
     credits: timer.courseId ? {
       ...timer.credits,
-      [timer.end]: { id: timer.courseId, minutes: studyMinutes },
+      [timer.end]: { id: timer.courseId, minutes: timer.length },
     } : timer.credits,
     scores: timer.checked ? {
       ...timer.scores,
@@ -125,7 +129,8 @@ function update(timer: Timer, now: number): Timer {
     } : timer.scores,
     notice: now >= end ? 'break' : 'study',
     until: now + 6000,
-    remaining: studyMinutes * minute,
+    length,
+    remaining: length * minute,
     stage: now >= end ? 'study' : long ? 'long break' : 'short break',
     end: now >= end ? 0 : end,
   }
@@ -141,7 +146,15 @@ function duration(seconds: number) {
 function load(): Timer {
   try {
     const saved = localStorage.getItem(key)
-    if (saved) return update(JSON.parse(saved), Date.now())
+    if (saved) {
+      const timer: Timer = JSON.parse(saved)
+      timer.length ??= legacyMinutes
+      if (!(timer.stage === 'study' && timer.end) && timer.remaining === timer.length * minute) {
+        timer.length = readPreferences().study
+        timer.remaining = timer.length * minute
+      }
+      return update(timer, Date.now())
+    }
   } catch {
     return fresh()
   }
@@ -293,7 +306,7 @@ export default function Study({ onHome, onCourses }: { onHome: () => void; onCou
   const breakFinished = timer.notice === 'break'
   const resting = timer.stage !== 'study'
   const running = timer.end > 0
-  const paused = !running && timer.remaining < studyMinutes * minute
+  const paused = !running && timer.remaining < timer.length * minute
   const left = running ? Math.max(0, timer.end - now) : timer.remaining
   const seconds = Math.ceil(left / 1000)
   const minutesText = String(Math.floor(seconds / 60)).padStart(2, '0')
@@ -359,7 +372,7 @@ export default function Study({ onHome, onCourses }: { onHome: () => void; onCou
     setTimer(t => {
       if (t.stage === 'study' && t.end && at >= t.end) return update(t, at)
       const remaining = t.stage === 'study' && t.end ? t.end - at : t.remaining
-      const seconds = Math.floor((studyMinutes * minute - remaining) / 1000)
+      const seconds = Math.floor((t.length * minute - remaining) / 1000)
       const reset = {
         ...fresh(),
         sessions: t.sessions,
@@ -398,7 +411,7 @@ export default function Study({ onHome, onCourses }: { onHome: () => void; onCou
         notice: undefined,
         stage: 'short break',
         remaining: t.end ? t.end - current : t.remaining,
-        end: current + shortMinutes * minute,
+        end: current + readPreferences().short * minute,
       }
     })
   }
@@ -461,8 +474,7 @@ export default function Study({ onHome, onCourses }: { onHome: () => void; onCou
                 onCourses()
                 return
               }
-              if (timer.courseId && ((!resting && running) || timer.remaining < studyMinutes * minute)) {
-                const name = courses.find(c => c.id === courseId)?.name ?? 'general study'
+              if (timer.courseId && ((!resting && running) || timer.remaining < timer.length * minute)) {
                 if (!window.confirm('u sure')) return
               }
               const at = Date.now()
@@ -485,7 +497,7 @@ export default function Study({ onHome, onCourses }: { onHome: () => void; onCou
           <button onClick={toggle} disabled={resting}>
           {resting ? 'on break' : running ? 'pause' : paused ? 'resume' : 'start studying!'}
           </button>
-          {((running && !resting) || timer.remaining < studyMinutes * minute) && (
+          {((running && !resting) || timer.remaining < timer.length * minute) && (
             <button onClick={finishSession}>end session</button>
           )}
         </div>
@@ -526,7 +538,7 @@ export default function Study({ onHome, onCourses }: { onHome: () => void; onCou
               ? courses.find(c => c.id === timer.credits?.[end]?.id)?.name ?? 'general study'
               : (
                 <select
-                  aria-label={'assign course for ' + new Date(end).toLocaleString()}
+                  aria-label={'assign course for ' + sessionLabel(end)}
                   style={{ font: 'inherit', background: 'transparent', color: 'inherit', border: 0 }}
                   value=""
                   onChange={event => {
@@ -536,7 +548,7 @@ export default function Study({ onHome, onCourses }: { onHome: () => void; onCou
                       ...t,
                       credits: {
                         ...t.credits,
-                        [end]: { id, minutes: (t.durations?.[end] ?? studyMinutes * 60) / 60 },
+                        [end]: { id, minutes: (t.durations?.[end] ?? legacyMinutes * 60) / 60 },
                       },
                     }))
                   }}
@@ -544,9 +556,7 @@ export default function Study({ onHome, onCourses }: { onHome: () => void; onCou
                   <option value="">general study</option>
                   {courses.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
-              )} · {new Date(end).toLocaleString([], {
-              month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
-            })} · {duration(timer.durations?.[end] ?? studyMinutes * 60)}
+              )} · {sessionLabel(end)} · {duration(timer.durations?.[end] ?? legacyMinutes * 60)}
             {timer.scores?.[end] !== undefined && ` · ${timer.scores[end]}% focus`}
           </p>
         ))}
@@ -564,7 +574,7 @@ export default function Study({ onHome, onCourses }: { onHome: () => void; onCou
         <button onClick={floatTimer}>recess</button>
         <button onClick={() => popup.current?.close()}>minimize</button>
         <button onClick={endBreak}>end break</button>
-        {timer.remaining < studyMinutes * minute && <button onClick={finishSession}>end session</button>}
+        {timer.remaining < timer.length * minute && <button onClick={finishSession}>end session</button>}
         </>}
       </dialog>
       {mini && createPortal(

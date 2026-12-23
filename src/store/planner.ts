@@ -1,3 +1,4 @@
+import { dayInZone } from './preferences'
 import { useSyncExternalStore } from 'react'
 
 export type Task = {
@@ -140,13 +141,7 @@ export function deleteEvent(id: string) {
 }
 
 export function getToday() {
-  const now = new Date()
-
-  const year = now.getFullYear()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-
-  return `${year}-${month}-${day}`
+  return dayInZone(new Date())
 }
 export type Course = {
   id: string
@@ -164,4 +159,13 @@ export function saveCourse(course: Course) {
   return courses.update(items.some(c => c.id === course.id)
     ? items.map(c => c.id === course.id ? course : c)
     : [...items, course])
+}
+
+export function saveTask(task: Task) {
+  const current = tasks.getSnapshot()
+  if (!task.text.trim()) return false
+  const item = { ...task, text: task.text.trim() }
+  return tasks.update(current.some(t => t.id === item.id)
+    ? current.map(t => t.id === item.id ? item : t)
+    : [...current, item])
 }

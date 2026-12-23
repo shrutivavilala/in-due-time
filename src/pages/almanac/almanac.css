@@ -1,0 +1,219 @@
+.almanac {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24%;
+  gap: 2.3vw;
+  padding: 5vh 3vw 6vh;
+  height: 100dvh;
+  background: #ebf2fa;
+  color: #765e59;
+  font: 700 clamp(16px, 1.63vw, 26px)/1.15 Gaegu, cursive;
+}
+.almanac button, .almanac select {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.almanac button:hover { color: #a8486b; }
+.almanac :focus-visible { outline: 2px solid #9f5771; outline-offset: -2px; }
+.alm-main {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 2vh;
+  min-height: 0;
+  min-width: 0;
+}
+.almanac header, .almanac h2, .alm-tools, .alm-tools div, .alm-tabs, .alm-date,
+.almanac footer, .almanac form div, .alm-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .35em;
+}
+.almanac header { align-items: flex-start; }
+.almanac h1 {
+  color: #cbb5a1;
+  font: 700 min(5.6vw, 10vh)/1.15 Mali, sans-serif;
+}
+.almanac h2 {
+  font: 400 1.12em Mali, sans-serif;
+  color: #946e66;
+}
+.alm-tabs { margin-top: .25em; }
+.alm-tabs button, .alm-tools > button, .alm-tools select {
+  background: #fffbef;
+  text-align: center;
+  padding: .22em 1em;
+  min-width: 8vw;
+  color: #527778;
+}
+.alm-tabs button[aria-pressed=true], .almanac footer button:last-child { background: #b6e0df; }
+.alm-tools select { background: #fceae9; width: 23%; padding-inline: .4em; }
+.alm-tools div button { padding: 0 .45em; font-size: 1.4em; color: #698f91; }
+.alm-tools h2 { font-size: 1em; text-align: center; }
+.alm-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  min-height: 0;
+}
+.alm-grid b { color: #577f81; text-align: center; padding: .15em; }
+.alm-grid section {
+  background: #fffdf6;
+  padding: .25em;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #dabeb3 transparent;
+}
+.alm-grid .alm-muted { background: #f6f8f8; color: #988982; }
+.alm-date { width: 100%; padding: 0 .15em; }
+.alm-date span:first-child { padding: .08em .3em; }
+.alm-date[aria-current=date] span:first-child { background: #f8c5d2; color: #774455; }
+.alm-date span:last-child { color: #7da4a4; }
+.alm-grid section:hover { background: #fff8ed; }
+.alm-day { grid-template-columns: 1fr; }
+.alm-day section { padding: 1em; }
+.alm-day .alm-entry { margin-block: .65em; }
+.alm-entry { font-size: max(15px,.92em); margin-block: .18em; }
+.alm-entry :is(button, a) {
+  flex: 1;
+  min-width: 0;
+  padding: .08em .32em;
+  border-left: .26em solid;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.alm-entry small { color: #537776; font-size: .9em; }
+.alm-entry input, .almanac form input[type=checkbox] { accent-color: #84afaa; cursor: pointer; }
+.alm-done { text-decoration: line-through; opacity: .65; }
+.almanac aside {
+  position: relative;
+  display: grid;
+  grid-template-rows: 23% 1fr;
+  gap: 1.5vh;
+  min-height: 0;
+  padding-bottom: 18vh;
+}
+.almanac aside section {
+  background: #fceae9;
+  padding: .65em;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.almanac aside section > div { overflow: auto; scrollbar-width: thin; }
+.almanac aside section:last-of-type:has(+ img) { padding-bottom: 14vh; }
+.almanac aside h2 { margin-bottom: .3em; }
+.almanac aside h2 button { font: 700 1.2em/1 Gaegu; padding-inline: .3em; }
+.almanac aside p { font-size: .9em; color: #916e71; }
+.almanac aside img {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 70%;
+  height: 32vh;
+  object-fit: contain;
+  object-position: bottom right;
+  pointer-events: none;
+}
+.almanac .alm-home {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: #d1baa6;
+  color: #664c48;
+  padding: .22em 1.6em;
+}
+.almanac dialog {
+  margin: auto;
+  border: 0;
+  background: #fffbf1;
+  width: min(92vw, 420px);
+  max-height: 90dvh;
+  color: inherit;
+  font-size: 19px;
+  padding: 1.2em;
+}
+.almanac dialog::backdrop { background: #58494040; backdrop-filter: blur(3px); }
+.almanac form { display: grid; gap: .5em; }
+.almanac form label { flex: 1; min-width: 0; }
+.almanac form :is(input:not([type=checkbox]), select, textarea) {
+  display: block;
+  width: 100%;
+  padding: .32em;
+  border: 0;
+  font: 400 16px Mali, sans-serif;
+  color: inherit;
+  background: #fceae9;
+}
+.almanac footer button { background: #ebf2fa; padding: .3em .75em; }
+.almanac [role=alert] { color: #a1495e; }
+@media (prefers-reduced-motion: no-preference) {
+  .alm-main, .almanac aside, .almanac dialog[open] { animation: almanac-in .38s ease-out backwards; }
+  .almanac aside { animation-delay: .1s; }
+  @keyframes almanac-in {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+}
+@media (max-width: 800px), (max-height: 550px) {
+  .almanac { display: block; min-height: 100dvh; height: auto; padding: 20px 3vw 52px; }
+  .alm-main { grid-template-rows: auto auto max(420px, 60vh); }
+  .alm-grid { gap: 2px; }
+  .alm-grid section { padding: 2px; }
+  .alm-date { padding: 0; }
+  .alm-grid .alm-entry { font-size: 13px; }
+  .alm-tabs button, .alm-tools > button { padding: .3em .55em; }
+  .alm-tools { flex-wrap: wrap; }
+  .alm-tools select { width: 36%; }
+  .alm-tools div { order: -1; width: 100%; }
+  .almanac aside { margin-top: 14px; grid-template-rows: auto auto; padding: 0; }
+  .almanac aside section > div { max-height: 240px; }
+  .almanac aside img { height: 120px; }
+  .almanac aside section:last-of-type:has(+ img) { padding-bottom: 124px; }
+  .alm-week { grid-template-columns: 1fr; grid-template-rows: repeat(7, minmax(0, 1fr)); }
+  .alm-week .alm-date { justify-content: flex-start; }
+  .alm-month .alm-entry :is(button, a) { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+  .alm-month .alm-entry small { display: none; }
+}
+.alm-month .alm-entry {
+  margin: 1px 0;
+  font-size: clamp(13px, 1.45vw, 21px);
+}
+.alm-month .alm-entry :is(button, a) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding-block: 0;
+}
+.alm-month .alm-entry small { display: none; }
+.alm-month .alm-date { line-height: 1; }
+.almanac .alm-entry a,
+.almanac .alm-entry a:visited {
+  display: block;
+  font: inherit;
+  color: #856e65;
+  text-decoration: none;
+  border-left-color: #b6dedc;
+  transition: color .2s, background .2s;
+}
+.almanac .alm-entry a:hover,
+.almanac .alm-entry a:focus-visible {
+  color: #a55370;
+  background: #fceae9;
+  text-decoration: none;
+}
+.almanac .alm-grid section {
+  scrollbar-width: none;
+}
+.almanac .alm-grid section::-webkit-scrollbar {
+  display: none;
+}
+.almanac .alm-sync {
+  position: absolute;
+  left: 3vw;
+  bottom: 1vh;
+  max-width: 75%;
+  font-size: .8em;
+}
